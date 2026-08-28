@@ -10,3 +10,13 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# opencode playwright session artifacts
+.playwright-mcp/

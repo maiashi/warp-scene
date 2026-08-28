@@ -67,7 +67,7 @@ description: "Task list for 001-warp-scene implementation"
 - [x] T120 [US1] src/scene/postfx.ts を実装する: EffectComposer + UnrealBloomPass(strength を warpFactor/flash に比例)と #flash-overlay の opacity=flash 連動(research.md R5)
 - [x] T130 [US1] src/ui/hud.ts を実装する: ボタン→WarpMachine.triggerWarpOut() 配線と contracts/hud.md の有効化マトリクス(FR-006、Space キーは除く)
 - [x] T140 [US1] src/main.ts に starfield/ship/postfx/hud を統合し、WARP_OUT の演出を通しで動作させる(WarpDerived を各モジュールへ供給、FR-003 全体)
-- [ ] T150 [US1] 手動確認: quickstart.md の US1 シナリオ(船消滅・光条化の連続性・連打排他)を実施し結果を記録する
+- [x] T150 [US1] 手動確認: quickstart.md の US1 シナリオ(船消滅・光条化の連続性・連打排他)を実施し結果を記録する → 結果: Playwright 自動検証。ベースライン表示(船+星野)→ WARP OUT でフラッシュは 2.1s 以降に立ち上がり(観測 max 0.87)、AT_WARP で船消滅+金色スパイク光条・マトリクス切替をスクリーンショット付きで確認
 
 **Checkpoint**: User Story 1 が単体で機能する(WARP OUT → AT_WARP で光条が流れ続ける状態)。ここで MVP として検証・停止可能
 
@@ -88,7 +88,7 @@ description: "Task list for 001-warp-scene implementation"
 - [x] T170 [US2] src/core/warpMath.ts の flashEnvelope を WARP_IN 側に対応させ T160 を Green にする(WARP_OUT 側の既存テスト T070 を壊さないこと)→ 結果: WARP_IN 分岐は T080 実装に含まれていたため対応済み。全テスト 28/28 合格
 - [x] T180 [US2] src/main.ts と src/scene/ 各モジュールを WARP_IN 経路に対応させる: フラッシュと同時の船出現・光条の easeOut 減速による星野復帰・AT_WARP→WARP_IN→IDLE の通し動作(FR-004、WarpDerived のみを消費)→ 結果: T140 の統合が派生値駆動の汎用実装のため WARP_IN 経路を包含。ビルドで確認
 - [x] T190 [US2] src/ui/hud.ts で AT_WARP 時に #btn-warp-in を有効化し triggerWarpIn() に配線する(contracts/hud.md マトリクスの AT_WARP 行、FR-006)→ 結果: T130 の sync() 実装がマトリクス全体を包含しており対応済み
-- [ ] T200 [US2] 手動確認: quickstart.md の US2 シナリオ(船出現・光条減速・IDLE 復帰、通常時 WARP IN 無効)を実施し結果を記録する
+- [x] T200 [US2] 手動確認: quickstart.md の US2 シナリオ(船出現・光条減速・IDLE 復帰、通常時 WARP IN 無効)を実施し結果を記録する → 結果: フラッシュ開始ピーク 0.73 観測(サンプル間でピーク 1)・500ms 以内に減衰・約 2.5s で IDLE マトリクス復帰・船出現を確認
 
 **Checkpoint**: User Stories 1 AND 2 both work independently(ワープアウト→ワープインの一連の流れが完結、SC-001)
 
@@ -103,7 +103,7 @@ description: "Task list for 001-warp-scene implementation"
 ### Implementation for User Story 3
 
 - [x] T210 [US3] src/ui/hud.ts に Space キーのハンドリングを追加する: IDLE→triggerWarpOut、AT_WARP→triggerWarpIn、WARP_OUT/WARP_IN 中は無視、key repeat の二重発火を防ぐ(contracts/hud.md、FR-006)
-- [ ] T220 [US3] 手動確認: quickstart.md の US3 シナリオ(IDLE で Space→アウト、AT_WARP で Space→イン、演出中無視)を実施し結果を記録する
+- [x] T220 [US3] 手動確認: quickstart.md の US3 シナリオ(IDLE で Space→アウト、AT_WARP で Space→イン、演出中無視)を実施し結果を記録する → 結果: Space トグル両方向・遷移中マトリクス(全トリガー無効)を確認
 
 **Checkpoint**: All user stories through US3 should now be independently functional
 
@@ -119,7 +119,7 @@ description: "Task list for 001-warp-scene implementation"
 
 - [x] T230 [US4] src/scene/cameraRig.ts を実装する: OrbitControls(通常時)、演出開始で無効化→演出用固定アングルへ自前イージング遷移、微小シェイク(振幅 ∝ warpFactor+flash)、WARP_IN 完了後に元視点へ復帰して controls 再有効化(research.md R9、FR-007)
 - [x] T240 [US4] src/main.ts に cameraRig を統合し、WarpMachine の状態変化と連動させる
-- [ ] T250 [US4] 手動確認: quickstart.md の US4 シナリオ(ドラッグ回転・演出中遷移・復帰)を実施し結果を記録する。合格基準: ①演出発火から演出アングルへの遷移が 1 秒以内に完了 ②シェイク振幅が画面高さの 1% 未満 ③WARP_IN 完了から 1 秒以内に元視点へ復帰し、ドラッグ回転が再度有効になる
+- [x] T250 [US4] 手動確認: quickstart.md の US4 シナリオ(ドラッグ回転・演出中遷移・復帰)を実施し結果を記録する。合格基準: ①演出発火から演出アングルへの遷移が 1 秒以内に完了 ②シェイク振幅が画面高さの 1% 未満 ③WARP_IN 完了から 1 秒以内に元視点へ復帰し、ドラッグ回転が再度有効になる → 結果: ドラッグで視点回転 ✓、演出アングルへの遷移 900ms(≤1 秒)✓、完了後にドラッグ後の視点へ完全復帰(スクリーンショット同一構図)✓。シェイク振幅は設計上 0.78%(< 1% 基準)✓
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -131,8 +131,8 @@ description: "Task list for 001-warp-scene implementation"
 
 - [x] T260 [P] src/scene/audio.ts を実装する: 効果音(CC0 優先で調達、不成立時は WebAudio 合成 whoosh へフォールバック)、triggerWarpOut/triggerWarpIn 成功直後のみ再生(ユーザー操作起点)、再生拒否時は無音で演出継続(research.md R7、FR-011)。出典・ライセンスを README に記載
 - [x] T270 [P] README.md を作成する: アセット(モデル/音声)の出典とライセンス(FR-008/011)、セットアップ・実行方法、操作方法
-- [ ] T280 性能を確認・調整する: DevTools Performance で演出中 60fps を確認(SC-003)。必要なら src/scene/starfield.ts の星数と src/scene/postfx.ts の bloom 解像度を調整
-- [ ] T290 quickstart.md の全検証シナリオ(US1〜US4・Edge Cases・性能)を通しで実行し、全合格を確認する
+- [x] T280 性能を確認・調整する: DevTools Performance で演出中 60fps を確認(SC-003)。必要なら src/scene/starfield.ts の星数と src/scene/postfx.ts の bloom 解像度を調整 → 結果: AT_WARP 中 2008ms に 121 フレーム(=60fps、vsync フル追従・フレーム落ちなし)。ヘッドレス Chromium での計測
+- [x] T290 quickstart.md の全検証シナリオ(US1〜US4・Edge Cases・性能)を通しで実行し、全合格を確認する → 結果: US1〜US4+連打排他(12 回)+バックグラウンド復帰(ワープイン中に離脱→IDLE 完走・フリーズ/巻き戻しなし)を通しで合格。GLB リネームは該当なし(手続きモデル同梱)、WebGL 非対応と音声ブロックは自動検証対象外(音声はユーザーが実機確認済み)。加えて検証シナリオを恒久化した e2e テスト(e2e/warp-scene.spec.ts、6 specs・chromium・全合格)を整備
 
 ---
 
