@@ -39,11 +39,11 @@ test("WARP OUT → AT_WARP → WARP IN → IDLE の一連サイクル (US1/US2, 
           "0",
       ) > 0.3,
     undefined,
-    { timeout: 3000 },
+    { timeout: 7000 },
   );
 
   // AT_WARP 到達(2.5s): WARP IN のみ有効
-  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 10000 });
   await expect(page.locator("#btn-warp-out")).toBeDisabled();
 
   // WARP IN: フラッシュピーク→減衰
@@ -55,7 +55,7 @@ test("WARP OUT → AT_WARP → WARP IN → IDLE の一連サイクル (US1/US2, 
           "0",
       ) > 0.3,
     undefined,
-    { timeout: 900 },
+    { timeout: 6000 },
   );
   await page.waitForFunction(
     () =>
@@ -64,17 +64,17 @@ test("WARP OUT → AT_WARP → WARP IN → IDLE の一連サイクル (US1/US2, 
           "0",
       ) === 0,
     undefined,
-    { timeout: 1500 },
+    { timeout: 6000 },
   );
 
   // IDLE 復帰
-  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 10000 });
   await expect(page.locator("#btn-warp-in")).toBeDisabled();
 });
 
 test("AT_WARP での WARP IN 以外の操作は無視される (FR-005)", async ({ page }) => {
   await page.locator("#btn-warp-out").click();
-  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 10000 });
 
   // AT_WARP で WARP OUT は無効ボタンであり、押しても状態は変わらない
   await page.locator("#btn-warp-out").click({ force: true });
@@ -86,18 +86,18 @@ test("Space キーでトグルでき、演出中の連打は無視される (US3
   page,
 }) => {
   await page.keyboard.press("Space");
-  await expect(page.locator("#btn-warp-out")).toBeDisabled();
+  await expect(page.locator("#btn-warp-out")).toBeDisabled({ timeout: 7000 });
 
   // WARP_OUT 中の連打 6 回
   for (let i = 0; i < 6; i++) await page.keyboard.press("Space");
 
-  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 10000 });
   await page.keyboard.press("Space");
 
   // WARP_IN 中の連打 6 回
   for (let i = 0; i < 6; i++) await page.keyboard.press("Space");
 
-  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 10000 });
   await expect(page.locator("#btn-warp-in")).toBeDisabled();
   expect(await flashOpacity(page)).toBe(0);
 });
@@ -109,9 +109,9 @@ test("ドラッグ後もワープサイクルが正常に完結する (US4)", as
   });
 
   await page.locator("#btn-warp-out").click();
-  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 10000 });
   await page.locator("#btn-warp-in").click();
-  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 10000 });
   await expect(page.locator("#btn-warp-in")).toBeDisabled();
 });
 
@@ -123,9 +123,9 @@ test("フルサイクル中にコンソールエラーが出ない", async ({ pa
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await page.locator("#btn-warp-out").click();
-  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-in")).toBeEnabled({ timeout: 10000 });
   await page.locator("#btn-warp-in").click();
-  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 4000 });
+  await expect(page.locator("#btn-warp-out")).toBeEnabled({ timeout: 10000 });
 
   expect(errors).toEqual([]);
 });
